@@ -770,6 +770,20 @@ app.use((err, req, res, next) => {
   });
 });
 
-app.listen(config.port, () => {
-  process.stdout.write(`Backend running on http://localhost:${config.port}\n`);
-});
+async function start() {
+  if (isDbConfigured()) {
+    try {
+      const { sequelize } = await requireModels();
+      await sequelize.sync({ alter: true });
+      process.stdout.write('Database synchronized.\n');
+    } catch (error) {
+      process.stderr.write(`Failed to initialize database: ${error.message}\n`);
+    }
+  }
+
+  app.listen(config.port, () => {
+    process.stdout.write(`Backend running on http://localhost:${config.port}\n`);
+  });
+}
+
+start();
